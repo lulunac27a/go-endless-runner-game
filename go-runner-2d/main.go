@@ -229,7 +229,16 @@ func (g *Game) Update() error {
 		e.X -= g.speed
 
 		// Check collision with player
-		if rectsOverlap(PlayerX, g.playerY, PlayerW, PlayerH, e.X, e.Y, e.W, e.H) {
+		if rectsOverlap(
+			PlayerX,
+			g.playerY,
+			PlayerW,
+			PlayerH,
+			e.X,
+			e.Y,
+			e.W,
+			e.H,
+		) {
 			if e.Kind == TypeObstacle {
 				if g.shieldActive {
 					g.shieldActive = false
@@ -298,7 +307,8 @@ func (g *Game) updateShop() {
 			g.upgrades.PowerupDurLvl++
 		}
 	}
-	if inpututil.IsKeyJustPressed(ebiten.KeyR) || inpututil.IsKeyJustPressed(ebiten.KeyEnter) ||
+	if inpututil.IsKeyJustPressed(ebiten.KeyR) ||
+		inpututil.IsKeyJustPressed(ebiten.KeyEnter) ||
 		inpututil.IsKeyJustPressed(ebiten.KeySpace) {
 		g.resetRun()
 	}
@@ -350,10 +360,24 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			)
 		case TypeCoin:
 			// Gold coin circle
-			vector.FillCircle(screen, cx, cy, float32(e.W/2), color.RGBA{255, 210, 45, 255}, true)
+			vector.FillCircle(
+				screen,
+				cx,
+				cy,
+				float32(e.W/2),
+				color.RGBA{255, 210, 45, 255},
+				true,
+			)
 		case TypeStar:
 			// Cyan Power-up orb
-			vector.FillCircle(screen, cx, cy, float32(e.W/2), color.RGBA{50, 225, 255, 255}, true)
+			vector.FillCircle(
+				screen,
+				cx,
+				cy,
+				float32(e.W/2),
+				color.RGBA{50, 225, 255, 255},
+				true,
+			)
 			vector.StrokeCircle(
 				screen,
 				cx,
@@ -421,7 +445,11 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	// Top HUD Text
 	hud := fmt.Sprintf(
 		"SCORE: %d   |   MULTIPLIER: %.2fx (Streak: %d)   |   RUN COINS: %d   |   BANK: %d",
-		int(g.score), g.getMultiplier(), g.streak, g.coins, g.totalBank,
+		int(g.score),
+		g.getMultiplier(),
+		g.streak,
+		g.coins,
+		g.totalBank,
 	)
 	ebitenutil.DebugPrintAt(screen, hud, 16, 14)
 
@@ -436,8 +464,25 @@ func (g *Game) Draw(screen *ebiten.Image) {
 
 	// Game Over & Shop Overlay
 	if g.gameOver {
-		vector.FillRect(screen, 130, 75, 540, 285, color.RGBA{15, 18, 28, 235}, false)
-		vector.StrokeRect(screen, 130, 75, 540, 285, 2, color.RGBA{95, 195, 130, 255}, false)
+		vector.FillRect(
+			screen,
+			130,
+			75,
+			540,
+			285,
+			color.RGBA{15, 18, 28, 235},
+			false,
+		)
+		vector.StrokeRect(
+			screen,
+			130,
+			75,
+			540,
+			285,
+			2,
+			color.RGBA{95, 195, 130, 255},
+			false,
+		)
 
 		multCost := g.upgrades.BaseMultiplierLvl * 15
 		coinCost := g.upgrades.CoinValueLvl * 15
@@ -451,10 +496,17 @@ func (g *Game) Draw(screen *ebiten.Image) {
 				"[2] Coin Value Boost  (Lvl %d -> +%d/coin)  Cost: %d coins\n"+
 				"[3] Power-up Duration (Lvl %d -> +2.5s)    Cost: %d coins (2x Exponential)\n\n"+
 				"Press [R], [SPACE], or [ENTER] to Play Again",
-			int(g.score), g.coins, g.totalBank,
-			g.upgrades.BaseMultiplierLvl, 1.0+float64(g.upgrades.BaseMultiplierLvl)*0.5, multCost,
-			g.upgrades.CoinValueLvl, g.upgrades.CoinValueLvl+1, coinCost,
-			g.upgrades.PowerupDurLvl, durCost,
+			int(g.score),
+			g.coins,
+			g.totalBank,
+			g.upgrades.BaseMultiplierLvl,
+			1.0+float64(g.upgrades.BaseMultiplierLvl)*0.5,
+			multCost,
+			g.upgrades.CoinValueLvl,
+			g.upgrades.CoinValueLvl+1,
+			coinCost,
+			g.upgrades.PowerupDurLvl,
+			durCost,
 		)
 		ebitenutil.DebugPrintAt(screen, shopText, 155, 95)
 	}

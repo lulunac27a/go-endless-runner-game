@@ -194,7 +194,13 @@ func (g *Game) render() {
 			g.streak,
 		),
 	)
-	sb.WriteString(fmt.Sprintf("Run Coins: %-4d | Banked Coins: %d\n", g.coins, g.totalBank))
+	sb.WriteString(
+		fmt.Sprintf(
+			"Run Coins: %-4d | Banked Coins: %d\n",
+			g.coins,
+			g.totalBank,
+		),
+	)
 
 	var buffs []string
 	if g.shieldActive {
@@ -209,7 +215,9 @@ func (g *Game) render() {
 	if len(buffs) == 0 {
 		buffs = append(buffs, "None")
 	}
-	sb.WriteString(fmt.Sprintf("Power-ups: %-35s\n\n", strings.Join(buffs, " ")))
+	sb.WriteString(
+		fmt.Sprintf("Power-ups: %-35s\n\n", strings.Join(buffs, " ")),
+	)
 
 	airLine := make([]rune, TrackWidth)
 	for i := range airLine {
@@ -236,7 +244,9 @@ func (g *Game) render() {
 	sb.WriteString("  " + string(groundLine) + "\n")
 	sb.WriteString("  " + strings.Repeat("=", TrackWidth) + "\n\n")
 	sb.WriteString("Controls: [SPACE / W / UP] Jump  |  [Q] Quit\n")
-	sb.WriteString("Legend:   [#] Spike  [$] Coin  [*] Power-Up  [&] Bonus Gem\n")
+	sb.WriteString(
+		"Legend:   [#] Spike  [$] Coin  [*] Power-Up  [&] Bonus Gem\n",
+	)
 
 	fmt.Print(sb.String())
 }
@@ -256,10 +266,18 @@ func (g *Game) shopMenu(keyEvents <-chan keyboard.KeyEvent) bool {
 		fmt.Printf("Total Banked Coins: %d\n\n", g.totalBank)
 
 		fmt.Println("--- UPGRADE SHOP ---")
-		fmt.Printf("[1] Base Score Multiplier (Lvl %d -> %.1fx) - Cost: %d coins\n",
-			g.upgrades.BaseMultiplierLvl, 1.0+float64(g.upgrades.BaseMultiplierLvl)*0.5, multCost)
-		fmt.Printf("[2] Coin Value Boost      (Lvl %d -> +%d/coin) - Cost: %d coins\n",
-			g.upgrades.CoinValueLvl, g.upgrades.CoinValueLvl+1, coinCost)
+		fmt.Printf(
+			"[1] Base Score Multiplier (Lvl %d -> %.1fx) - Cost: %d coins\n",
+			g.upgrades.BaseMultiplierLvl,
+			1.0+float64(g.upgrades.BaseMultiplierLvl)*0.5,
+			multCost,
+		)
+		fmt.Printf(
+			"[2] Coin Value Boost      (Lvl %d -> +%d/coin) - Cost: %d coins\n",
+			g.upgrades.CoinValueLvl,
+			g.upgrades.CoinValueLvl+1,
+			coinCost,
+		)
 		fmt.Printf(
 			"[3] Power-up Duration     (Lvl %d -> +25 ticks) - Cost: %d coins (2x scaling)\n\n",
 			g.upgrades.PowerupDurLvl,
@@ -327,7 +345,8 @@ func main() {
 					ticker.Stop()
 					return
 				}
-				if ev.Rune == 'q' || ev.Rune == 'Q' || ev.Key == keyboard.KeyEsc {
+				if ev.Rune == 'q' || ev.Rune == 'Q' ||
+					ev.Key == keyboard.KeyEsc {
 					ticker.Stop()
 					return
 				}
