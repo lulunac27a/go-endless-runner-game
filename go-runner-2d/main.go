@@ -277,25 +277,29 @@ func (g *Game) updateShop() {
 	// Exponential power-up cost: 15 * 2^(Level - 1)
 	durCost := int(15 * math.Pow(2, float64(g.upgrades.PowerupDurLvl-1)))
 
-	if inpututil.IsKeyJustPressed(ebiten.KeyDigit1) || inpututil.IsKeyJustPressed(ebiten.KeyNumpad1) {
+	if inpututil.IsKeyJustPressed(ebiten.KeyDigit1) ||
+		inpututil.IsKeyJustPressed(ebiten.KeyNumpad1) {
 		if g.totalBank >= multCost {
 			g.totalBank -= multCost
 			g.upgrades.BaseMultiplierLvl++
 		}
 	}
-	if inpututil.IsKeyJustPressed(ebiten.KeyDigit2) || inpututil.IsKeyJustPressed(ebiten.KeyNumpad2) {
+	if inpututil.IsKeyJustPressed(ebiten.KeyDigit2) ||
+		inpututil.IsKeyJustPressed(ebiten.KeyNumpad2) {
 		if g.totalBank >= coinCost {
 			g.totalBank -= coinCost
 			g.upgrades.CoinValueLvl++
 		}
 	}
-	if inpututil.IsKeyJustPressed(ebiten.KeyDigit3) || inpututil.IsKeyJustPressed(ebiten.KeyNumpad3) {
+	if inpututil.IsKeyJustPressed(ebiten.KeyDigit3) ||
+		inpututil.IsKeyJustPressed(ebiten.KeyNumpad3) {
 		if g.totalBank >= durCost {
 			g.totalBank -= durCost
 			g.upgrades.PowerupDurLvl++
 		}
 	}
-	if inpututil.IsKeyJustPressed(ebiten.KeyR) || inpututil.IsKeyJustPressed(ebiten.KeyEnter) || inpututil.IsKeyJustPressed(ebiten.KeySpace) {
+	if inpututil.IsKeyJustPressed(ebiten.KeyR) || inpututil.IsKeyJustPressed(ebiten.KeyEnter) ||
+		inpututil.IsKeyJustPressed(ebiten.KeySpace) {
 		g.resetRun()
 	}
 }
@@ -305,8 +309,24 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	screen.Fill(color.RGBA{22, 26, 38, 255})
 
 	// Ground platform
-	vector.FillRect(screen, 0, float32(GroundY), ScreenWidth, ScreenHeight-float32(GroundY), color.RGBA{45, 52, 70, 255}, false)
-	vector.FillRect(screen, 0, float32(GroundY), ScreenWidth, 4, color.RGBA{95, 195, 130, 255}, false)
+	vector.FillRect(
+		screen,
+		0,
+		float32(GroundY),
+		ScreenWidth,
+		ScreenHeight-float32(GroundY),
+		color.RGBA{45, 52, 70, 255},
+		false,
+	)
+	vector.FillRect(
+		screen,
+		0,
+		float32(GroundY),
+		ScreenWidth,
+		4,
+		color.RGBA{95, 195, 130, 255},
+		false,
+	)
 
 	// Draw Entities
 	for _, e := range g.entities {
@@ -319,17 +339,41 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		switch e.Kind {
 		case TypeObstacle:
 			// Red hazard block
-			vector.FillRect(screen, float32(e.X), float32(e.Y), float32(e.W), float32(e.H), color.RGBA{235, 65, 75, 255}, false)
+			vector.FillRect(
+				screen,
+				float32(e.X),
+				float32(e.Y),
+				float32(e.W),
+				float32(e.H),
+				color.RGBA{235, 65, 75, 255},
+				false,
+			)
 		case TypeCoin:
 			// Gold coin circle
 			vector.FillCircle(screen, cx, cy, float32(e.W/2), color.RGBA{255, 210, 45, 255}, true)
 		case TypeStar:
 			// Cyan Power-up orb
 			vector.FillCircle(screen, cx, cy, float32(e.W/2), color.RGBA{50, 225, 255, 255}, true)
-			vector.StrokeCircle(screen, cx, cy, float32(e.W/2)+3, 2, color.RGBA{200, 250, 255, 255}, true)
+			vector.StrokeCircle(
+				screen,
+				cx,
+				cy,
+				float32(e.W/2)+3,
+				2,
+				color.RGBA{200, 250, 255, 255},
+				true,
+			)
 		case TypeGem:
 			// Magenta Bonus Gem
-			vector.FillRect(screen, float32(e.X), float32(e.Y), float32(e.W), float32(e.H), color.RGBA{225, 75, 245, 255}, false)
+			vector.FillRect(
+				screen,
+				float32(e.X),
+				float32(e.Y),
+				float32(e.W),
+				float32(e.H),
+				color.RGBA{225, 75, 245, 255},
+				false,
+			)
 		}
 	}
 
@@ -338,7 +382,15 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	if g.doublePtsTime > 0 {
 		playerColor = color.RGBA{120, 245, 160, 255}
 	}
-	vector.FillRect(screen, float32(PlayerX), float32(g.playerY), float32(PlayerW), float32(PlayerH), playerColor, false)
+	vector.FillRect(
+		screen,
+		float32(PlayerX),
+		float32(g.playerY),
+		float32(PlayerW),
+		float32(PlayerH),
+		playerColor,
+		false,
+	)
 
 	// Draw Shield Aura if active
 	if g.shieldActive {

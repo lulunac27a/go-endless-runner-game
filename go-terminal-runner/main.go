@@ -186,7 +186,14 @@ func (g *Game) render() {
 	sb.WriteString("\033[H")
 
 	sb.WriteString("=== GO ENDLESS RUNNER ===\n")
-	sb.WriteString(fmt.Sprintf("Score: %-8d | Multiplier: %.2fx (Streak: %d)\n", g.score, g.getMultiplier(), g.streak))
+	sb.WriteString(
+		fmt.Sprintf(
+			"Score: %-8d | Multiplier: %.2fx (Streak: %d)\n",
+			g.score,
+			g.getMultiplier(),
+			g.streak,
+		),
+	)
 	sb.WriteString(fmt.Sprintf("Run Coins: %-4d | Banked Coins: %d\n", g.coins, g.totalBank))
 
 	var buffs []string
@@ -253,8 +260,11 @@ func (g *Game) shopMenu(keyEvents <-chan keyboard.KeyEvent) bool {
 			g.upgrades.BaseMultiplierLvl, 1.0+float64(g.upgrades.BaseMultiplierLvl)*0.5, multCost)
 		fmt.Printf("[2] Coin Value Boost      (Lvl %d -> +%d/coin) - Cost: %d coins\n",
 			g.upgrades.CoinValueLvl, g.upgrades.CoinValueLvl+1, coinCost)
-		fmt.Printf("[3] Power-up Duration     (Lvl %d -> +25 ticks) - Cost: %d coins (2x scaling)\n\n",
-			g.upgrades.PowerupDurLvl, durCost)
+		fmt.Printf(
+			"[3] Power-up Duration     (Lvl %d -> +25 ticks) - Cost: %d coins (2x scaling)\n\n",
+			g.upgrades.PowerupDurLvl,
+			durCost,
+		)
 
 		fmt.Println("[R / ENTER] Play Again   |   [Q / ESC] Quit")
 
@@ -321,7 +331,8 @@ func main() {
 					ticker.Stop()
 					return
 				}
-				if (ev.Key == keyboard.KeySpace || ev.Key == keyboard.KeyArrowUp || ev.Rune == 'w' || ev.Rune == 'W') && !game.isJumping {
+				if (ev.Key == keyboard.KeySpace || ev.Key == keyboard.KeyArrowUp || ev.Rune == 'w' || ev.Rune == 'W') &&
+					!game.isJumping {
 					game.isJumping = true
 					game.jumpTimer = 5
 				}
