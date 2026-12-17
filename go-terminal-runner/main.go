@@ -254,8 +254,10 @@ func (g *Game) render() {
 func (g *Game) shopMenu(keyEvents <-chan keyboard.KeyEvent) bool {
 	for {
 		clearScreen()
-		multCost := g.upgrades.BaseMultiplierLvl * 15
-		coinCost := g.upgrades.CoinValueLvl * 15
+		multCost := int(
+			15 * math.Pow(2, float64(g.upgrades.BaseMultiplierLvl-1)),
+		)
+		coinCost := int(15 * math.Pow(2, float64(g.upgrades.CoinValueLvl-1)))
 		// Exponential cost scaling: 15 * 2^(Level - 1)
 		durCost := int(15 * math.Pow(2, float64(g.upgrades.PowerupDurLvl-1)))
 
