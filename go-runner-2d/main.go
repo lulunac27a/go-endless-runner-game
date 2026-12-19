@@ -1,4 +1,4 @@
-package main
+package main //main package for the Go 2D Endless Runner game
 
 import (
 	"fmt"
@@ -7,64 +7,64 @@ import (
 	"math"
 	"math/rand"
 
-	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
-	"github.com/hajimehoshi/ebiten/v2/inpututil"
-	"github.com/hajimehoshi/ebiten/v2/vector"
+	"github.com/hajimehoshi/ebiten/v2"            // Import the Ebiten library for 2D game development
+	"github.com/hajimehoshi/ebiten/v2/ebitenutil" // Import utility functions for Ebiten, such as debug printing
+	"github.com/hajimehoshi/ebiten/v2/inpututil"  // Import input utility functions for handling keyboard and mouse input
+	"github.com/hajimehoshi/ebiten/v2/vector"     // Import vector graphics functions for drawing shapes like rectangles and circles
 )
 
 const (
-	ScreenWidth  = 800
-	ScreenHeight = 450
-	GroundY      = 360.0
-	PlayerX      = 110.0
-	PlayerW      = 34.0
-	PlayerH      = 44.0
-	Gravity      = 0.85
-	JumpVelocity = -15.5
+	ScreenWidth  = 800   // Set the width of the game window to 800 pixels
+	ScreenHeight = 450   // Set the height of the game window to 450 pixels
+	GroundY      = 360.0 // Set the Y-coordinate of the ground level to 360 pixels
+	PlayerX      = 110.0 // Set the X-coordinate of the player character to 110 pixels
+	PlayerW      = 34.0  // Set the width of the player character to 34 pixels
+	PlayerH      = 44.0  // Set the height of the player character to 44 pixels
+	Gravity      = 0.85  // Set the gravity acceleration to 0.85 pixels per frame squared
+	JumpVelocity = -15.5 // Set the initial jump velocity to -15.5 pixels per frame (negative for upward movement)
 )
 
-type EntityType int
+type EntityType int // Define an enumeration for different types of entities in the game
 
-const (
-	TypeObstacle EntityType = iota
+const ( // Define the different entity types using iota for automatic incrementing
+	TypeObstacle EntityType = iota // Define the first entity type as an obstacle
 	TypeCoin
 	TypeStar
 	TypeGem
 )
 
-type Entity struct {
+type Entity struct { // Define a struct to represent an entity in the game, which can be an obstacle, coin, star, or gem
 	X, Y   float64
 	W, H   float64
 	Kind   EntityType
 	Active bool
 }
 
-type Upgrades struct {
+type Upgrades struct { // Define a struct to represent the player's upgrades, which affect gameplay mechanics
 	BaseMultiplierLvl int
 	CoinValueLvl      int
 	PowerupDurLvl     int
 }
 
-type Game struct {
-	playerY       float64
-	playerVY      float64
-	isGrounded    bool
-	entities      []Entity
-	spawnTimer    int
-	speed         float64
-	score         float64
-	coins         int
-	totalBank     int
-	streak        int
-	shieldActive  bool
-	magnetTimer   int
-	doublePtsTime int
-	gameOver      bool
-	upgrades      Upgrades
+type Game struct { // Define the main game struct that holds the game state and logic
+	playerY       float64  // The Y-coordinate of the player character
+	playerVY      float64  // The vertical velocity of the player character
+	isGrounded    bool     // A boolean indicating whether the player character is on the ground
+	entities      []Entity //A slice of entities currently in the game world
+	spawnTimer    int      // A timer that counts down to when the next entity should spawn
+	speed         float64  // The horizontal speed of the game world, which affects how fast entities move towards the player
+	score         float64  // The player's current score, which increases based on distance traveled and items collected
+	coins         int      // The number of coins collected during the current run
+	totalBank     int      // The total number of coins banked across all runs, used for purchasing upgrades
+	streak        int      // The current streak of successful actions (e.g., jump-over bonuses) that affects the score multiplier
+	shieldActive  bool     //A boolean indicating whether the shield power-up is currently active
+	magnetTimer   int      // A timer that counts down the duration of the magnet power-up effect
+	doublePtsTime int      // A timer that counts down the duration of the double points power-up effect
+	gameOver      bool     //A boolean indicating whether the game is currently over
+	upgrades      Upgrades // The player's upgrades that affect gameplay mechanics
 }
 
-func NewGame() *Game {
+func NewGame() *Game { // Create a new instance of the Game struct with default values and upgrades
 	g := &Game{
 		upgrades: Upgrades{
 			BaseMultiplierLvl: 1,
@@ -72,11 +72,11 @@ func NewGame() *Game {
 			PowerupDurLvl:     1,
 		},
 	}
-	g.resetRun()
+	g.resetRun() // Reset the game state for a new run, initializing player position, velocity, and other variables
 	return g
 }
 
-func (g *Game) resetRun() {
+func (g *Game) resetRun() { // Reset the game state for a new run, initializing player position, velocity, and other variables
 	g.playerY = GroundY - PlayerH
 	g.playerVY = 0
 	g.isGrounded = true
@@ -92,22 +92,26 @@ func (g *Game) resetRun() {
 	g.gameOver = false
 }
 
-func (g *Game) getMultiplier() float64 {
-	mult := 1.0 + float64(g.upgrades.BaseMultiplierLvl-1)*0.5
+func (g *Game) getMultiplier() float64 { // Calculate the current score multiplier based on upgrades and streaks
+	mult := 1.0 + float64(
+		g.upgrades.BaseMultiplierLvl-1,
+	)*0.5 // Base multiplier starts at 1.0 and increases by 0.5 for each upgrade level above 1
 	mult += float64(g.streak/5) * 0.25
-	if g.doublePtsTime > 0 {
+	if g.doublePtsTime > 0 { // If the double points power-up is active, double the multiplier
 		mult *= 2.0
 	}
 	return mult
 }
 
-func (g *Game) spawnEntity() {
-	roll := rand.Intn(100)
+func (g *Game) spawnEntity() { // Spawn a new entity (obstacle, coin, star, or gem) based on random chance and set its properties accordingly
+	roll := rand.Intn(
+		100,
+	) // Generate a random number between 0 and 99 to determine which entity to spawn
 	var e Entity
 	e.X = ScreenWidth + 30
 	e.Active = true
 
-	switch {
+	switch { // Determine the type of entity to spawn based on the random roll
 	case roll < 42: // Red Spike Obstacle
 		e.Kind = TypeObstacle
 		e.W, e.H = 28, 38
@@ -134,36 +138,43 @@ func (g *Game) spawnEntity() {
 		g.spawnTimer = 45
 	}
 
-	g.entities = append(g.entities, e)
+	g.entities = append(
+		g.entities,
+		e,
+	) // Add the newly spawned entity to the list of active entities in the game
 }
 
-func (g *Game) collectItem(kind EntityType) {
-	switch kind {
-	case TypeCoin:
+func (g *Game) collectItem(
+	kind EntityType,
+) { // Collect an item of the specified type and update the game state accordingly
+	switch kind { // Determine the type of item collected and apply its effects
+	case TypeCoin: // Collect a coin and update the coin count, streak, and score
 		val := g.upgrades.CoinValueLvl
 		g.coins += val
 		g.streak++
 		g.score += float64(15*val) * g.getMultiplier()
-	case TypeStar:
+	case TypeStar: // Collect a power-up star and activate the shield, magnet, and double points effects
 		// 60 FPS ticks: 360 frames = 6 seconds base + 2.5s per upgrade level
 		duration := 360 + (g.upgrades.PowerupDurLvl-1)*150
 		g.shieldActive = true
 		g.magnetTimer = duration
 		g.doublePtsTime = duration
 		g.score += 75 * g.getMultiplier()
-	case TypeGem:
+	case TypeGem: // Collect a bonus gem and update the streak, coin count, and score
 		g.streak += 3
 		g.coins += 3 * g.upgrades.CoinValueLvl
 		g.score += 150 * g.getMultiplier()
 	}
 }
 
-func rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh float64) bool {
+func rectsOverlap(
+	ax, ay, aw, ah, bx, by, bw, bh float64,
+) bool { // Check if two rectangles overlap based on their positions and dimensions
 	return ax < bx+bw && ax+aw > bx && ay < by+bh && ay+ah > by
 }
 
-func (g *Game) Update() error {
-	if g.gameOver {
+func (g *Game) Update() error { // Update the game state for each frame, handling input, physics, entity updates, and game logic
+	if g.gameOver { // If the game is over, handle shop interactions and reset the run if necessary
 		g.updateShop()
 		return nil
 	}
@@ -172,61 +183,69 @@ func (g *Game) Update() error {
 	jumpPressed := inpututil.IsKeyJustPressed(ebiten.KeySpace) ||
 		inpututil.IsKeyJustPressed(ebiten.KeyArrowUp) ||
 		inpututil.IsKeyJustPressed(ebiten.KeyW) ||
-		inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft)
+		inpututil.IsMouseButtonJustPressed(
+			ebiten.MouseButtonLeft,
+		) // Check if the jump key or mouse button was just pressed
 
-	if jumpPressed && g.isGrounded {
+	if jumpPressed &&
+		g.isGrounded { // If the jump input was detected and the player is grounded, initiate a jump
 		g.playerVY = JumpVelocity
 		g.isGrounded = false
 	}
 
 	// Gravity & Ground collision
-	g.playerY += g.playerVY
-	if g.playerY >= GroundY-PlayerH {
+	g.playerY += g.playerVY           // Update the player's vertical position based on their vertical velocity
+	if g.playerY >= GroundY-PlayerH { // If the player has fallen below the ground level, reset their position and velocity to simulate landing
 		g.playerY = GroundY - PlayerH
 		g.playerVY = 0
 		g.isGrounded = true
-	} else {
+	} else { // If the player is in the air, apply gravity to their vertical velocity to simulate falling
 		g.playerVY += Gravity
 	}
 
 	// Decrement power-up timers
-	if g.magnetTimer > 0 {
+	if g.magnetTimer > 0 { // If the magnet power-up is active, decrement its timer
 		g.magnetTimer--
 	}
-	if g.doublePtsTime > 0 {
+	if g.doublePtsTime > 0 { // If the double points power-up is active, decrement its timer
 		g.doublePtsTime--
 	}
 
 	// Gradually ramp speed
-	if g.speed < 13.0 {
+	if g.speed < 13.0 { // If the game speed is below the maximum threshold, gradually increase it to make the game more challenging over time
 		g.speed += 0.0008
 	}
 
 	// Spawn entities
-	g.spawnTimer--
-	if g.spawnTimer <= 0 {
+	g.spawnTimer--         // Decrement the spawn timer for the next entity
+	if g.spawnTimer <= 0 { // If the spawn timer has reached zero, spawn a new entity and reset the timer based on the entity type
 		g.spawnEntity()
 	}
 
 	// Update entities & check collisions
-	for i := range g.entities {
+	for i := range g.entities { // Iterate through all active entities in the game to update their positions and check for collisions with the player
 		e := &g.entities[i]
 		if !e.Active {
 			continue
 		}
 
 		// Magnet attraction for coins and gems
-		if g.magnetTimer > 0 && (e.Kind == TypeCoin || e.Kind == TypeGem) {
+		if g.magnetTimer > 0 &&
+			(e.Kind == TypeCoin || e.Kind == TypeGem) { // If the magnet power-up is active and the entity is a coin or gem, apply a magnetic attraction effect towards the player
 			dx := (PlayerX + PlayerW/2) - (e.X + e.W/2)
 			dy := (g.playerY + PlayerH/2) - (e.Y + e.H/2)
-			dist := math.Hypot(dx, dy)
-			if dist < 240 && dist > 1 {
+			dist := math.Hypot(
+				dx,
+				dy,
+			) // Calculate the distance between the player and the entity using the Pythagorean theorem
+			if dist < 240 &&
+				dist > 1 { // If the entity is within the magnetic range and not too close, move it towards the player
 				e.X += (dx / dist) * 11.0
 				e.Y += (dy / dist) * 11.0
 			}
 		}
 
-		e.X -= g.speed
+		e.X -= g.speed // Move the entity leftward across the screen based on the current game speed to simulate the player moving forward in the game world
 
 		// Check collision with player
 		if rectsOverlap(
@@ -238,70 +257,83 @@ func (g *Game) Update() error {
 			e.Y,
 			e.W,
 			e.H,
-		) {
-			if e.Kind == TypeObstacle {
-				if g.shieldActive {
+		) { // If the player's rectangle overlaps with the entity's rectangle, handle the collision based on the entity type
+			if e.Kind == TypeObstacle { // If the entity is an obstacle, check if the shield power-up is active to determine the outcome of the collision
+				if g.shieldActive { // If the shield is active, deactivate it and the obstacle, allowing the player to continue without penalty
 					g.shieldActive = false
 					e.Active = false
-				} else {
+				} else { // If the shield is not active, the player collides with the obstacle, resulting in a game over state
 					g.gameOver = true
 					g.totalBank += g.coins
 					return nil
 				}
-			} else {
+			} else { // If the entity is a collectible item (coin, star, or gem), collect it and deactivate the entity
 				g.collectItem(e.Kind)
 				e.Active = false
 			}
 		}
 
 		// Award jump-over streak bonus when passing an obstacle cleanly
-		if e.Active && e.Kind == TypeObstacle && e.X+e.W < PlayerX {
+		if e.Active && e.Kind == TypeObstacle &&
+			e.X+e.W < PlayerX { // If the player has successfully passed an obstacle without colliding, award a streak bonus and increase the score
 			g.streak++
 			g.score += 20 * g.getMultiplier()
 			e.Active = false
 		}
 
-		if e.X+e.W < -50 {
+		if e.X+e.W < -50 { // If the entity has moved off-screen to the left, deactivate it to clean up the entity list
 			e.Active = false
 		}
 	}
 
 	// Clean up inactive entities
-	activeList := g.entities[:0]
-	for _, e := range g.entities {
-		if e.Active {
+	activeList := g.entities[:0]   // Create a new slice that will hold only the active entities, reusing the existing slice to avoid unnecessary allocations
+	for _, e := range g.entities { // Iterate through the existing entities and append only the active ones to the new slice
+		if e.Active { // If the entity is still active, add it to the active list
 			activeList = append(activeList, e)
 		}
 	}
 	g.entities = activeList
 
 	// Passive distance score
-	g.score += 0.25 * g.getMultiplier()
+	g.score += 0.25 * g.getMultiplier() // Increment the player's score based on the distance traveled, scaled by the current score multiplier
 	return nil
 }
 
-func (g *Game) updateShop() {
-	multCost := int(15 * math.Pow(2, float64(g.upgrades.BaseMultiplierLvl-1)))
-	coinCost := int(15 * math.Pow(2, float64(g.upgrades.CoinValueLvl-1)))
+func (g *Game) updateShop() { // Handle the upgrade shop interactions when the game is over, allowing the player to purchase upgrades using their banked coins
+	multCost := int(
+		15 * math.Pow(2, float64(g.upgrades.BaseMultiplierLvl-1)),
+	) // Exponential multiplier cost: 15 * 2^(Level - 1)
+	coinCost := int(
+		15 * math.Pow(2, float64(g.upgrades.CoinValueLvl-1)),
+	) // Exponential coin value cost: 15 * 2^(Level - 1)
 	// Exponential power-up cost: 15 * 2^(Level - 1)
-	durCost := int(15 * math.Pow(2, float64(g.upgrades.PowerupDurLvl-1)))
+	durCost := int(
+		15 * math.Pow(2, float64(g.upgrades.PowerupDurLvl-1)),
+	) // Exponential power-up cost: 15 * 2^(Level - 1)
 
 	if inpututil.IsKeyJustPressed(ebiten.KeyDigit1) ||
-		inpututil.IsKeyJustPressed(ebiten.KeyNumpad1) {
+		inpututil.IsKeyJustPressed(
+			ebiten.KeyNumpad1,
+		) { // If the player presses the key for the base multiplier upgrade, check if they have enough banked coins and apply the upgrade if possible
 		if g.totalBank >= multCost {
 			g.totalBank -= multCost
 			g.upgrades.BaseMultiplierLvl++
 		}
 	}
 	if inpututil.IsKeyJustPressed(ebiten.KeyDigit2) ||
-		inpututil.IsKeyJustPressed(ebiten.KeyNumpad2) {
+		inpututil.IsKeyJustPressed(
+			ebiten.KeyNumpad2,
+		) { // If the player presses the key for the coin value upgrade, check if they have enough banked coins and apply the upgrade if possible
 		if g.totalBank >= coinCost {
 			g.totalBank -= coinCost
 			g.upgrades.CoinValueLvl++
 		}
 	}
 	if inpututil.IsKeyJustPressed(ebiten.KeyDigit3) ||
-		inpututil.IsKeyJustPressed(ebiten.KeyNumpad3) {
+		inpututil.IsKeyJustPressed(
+			ebiten.KeyNumpad3,
+		) { // If the player presses the key for the power-up duration upgrade, check if they have enough banked coins and apply the upgrade if possible
 		if g.totalBank >= durCost {
 			g.totalBank -= durCost
 			g.upgrades.PowerupDurLvl++
@@ -309,12 +341,16 @@ func (g *Game) updateShop() {
 	}
 	if inpututil.IsKeyJustPressed(ebiten.KeyR) ||
 		inpututil.IsKeyJustPressed(ebiten.KeyEnter) ||
-		inpututil.IsKeyJustPressed(ebiten.KeySpace) {
+		inpututil.IsKeyJustPressed(
+			ebiten.KeySpace,
+		) { // If the player presses the key to restart the game, reset the run and start a new game session
 		g.resetRun()
 	}
 }
 
-func (g *Game) Draw(screen *ebiten.Image) {
+func (g *Game) Draw(
+	screen *ebiten.Image,
+) { // Draw the game state to the screen, including the background, ground, entities, player character, HUD, and game over/shop overlay
 	// Sky background
 	screen.Fill(color.RGBA{22, 26, 38, 255})
 
@@ -339,14 +375,14 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	)
 
 	// Draw Entities
-	for _, e := range g.entities {
-		if !e.Active {
+	for _, e := range g.entities { // Iterate through all active entities and draw them based on their type and properties
+		if !e.Active { // Skip inactive entities to avoid drawing them
 			continue
 		}
 		cx := float32(e.X + e.W/2)
 		cy := float32(e.Y + e.H/2)
 
-		switch e.Kind {
+		switch e.Kind { // Determine the type of entity and draw it with the appropriate color and shape
 		case TypeObstacle:
 			// Red hazard block
 			vector.FillRect(
@@ -403,7 +439,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 
 	// Draw Player
 	playerColor := color.RGBA{80, 175, 255, 255}
-	if g.doublePtsTime > 0 {
+	if g.doublePtsTime > 0 { // If the double points power-up is active, change the player's color to indicate the effect
 		playerColor = color.RGBA{120, 245, 160, 255}
 	}
 	vector.FillRect(
@@ -414,7 +450,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		float32(PlayerH),
 		playerColor,
 		false,
-	)
+	) // Draw the player character as a rectangle with the appropriate color based on power-up effects
 
 	// Draw Shield Aura if active
 	if g.shieldActive {
@@ -450,8 +486,13 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		g.streak,
 		g.coins,
 		g.totalBank,
-	)
-	ebitenutil.DebugPrintAt(screen, hud, 16, 14)
+	) // Format the HUD text to display the current score, multiplier, streak, run coins, and banked coins
+	ebitenutil.DebugPrintAt(
+		screen,
+		hud,
+		16,
+		14,
+	) // Print the HUD text at the top-left corner of the screen
 
 	// Active Buffs HUD
 	buffText := fmt.Sprintf(
@@ -459,11 +500,16 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		g.shieldActive,
 		float64(g.magnetTimer)/60.0,
 		float64(g.doublePtsTime)/60.0,
-	)
-	ebitenutil.DebugPrintAt(screen, buffText, 16, 34)
+	) // Format the buffs text to display the status of the shield, magnet, and double points power-ups, along with a reminder for jump controls
+	ebitenutil.DebugPrintAt(
+		screen,
+		buffText,
+		16,
+		34,
+	) // Print the buffs text below the HUD text for easy visibility
 
 	// Game Over & Shop Overlay
-	if g.gameOver {
+	if g.gameOver { // If the game is over, draw the game over and upgrade shop overlay with relevant information and upgrade options
 		vector.FillRect(
 			screen,
 			130,
@@ -507,19 +553,26 @@ func (g *Game) Draw(screen *ebiten.Image) {
 			coinCost,
 			g.upgrades.PowerupDurLvl,
 			durCost,
-		)
+		) // Format the shop text to display the final score, coins earned, banked coins, and upgrade options with their costs and effects
 		ebitenutil.DebugPrintAt(screen, shopText, 155, 95)
 	}
 }
 
-func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
+func (g *Game) Layout(
+	outsideWidth, outsideHeight int,
+) (int, int) { // Define the layout of the game window, returning the fixed screen width and height for the game
 	return ScreenWidth, ScreenHeight
 }
 
-func main() {
-	ebiten.SetWindowSize(ScreenWidth, ScreenHeight)
-	ebiten.SetWindowTitle("Go 2D Endless Runner")
-	if err := ebiten.RunGame(NewGame()); err != nil {
+func main() { // The main function initializes the game window and starts the game loop
+	ebiten.SetWindowSize(
+		ScreenWidth,
+		ScreenHeight,
+	) // Set the size of the game window to the defined screen width and height
+	ebiten.SetWindowTitle(
+		"Go 2D Endless Runner",
+	) // Set the title of the game window to "Go 2D Endless Runner"
+	if err := ebiten.RunGame(NewGame()); err != nil { // Start the game loop by running the game instance created by NewGame(), and handle any errors that occur during execution
 		log.Fatal(err)
 	}
 }
