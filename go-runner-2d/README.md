@@ -3,6 +3,13 @@
 This is an endless runner game written in Go which uses terminal and 2D
 graphical user interface versions.
 
+### Features
+
+- Terminal and 2D graphical user interface versions
+- Endless runner game
+- Score multipliers
+- Multiple powerups
+
 ### Getting Started
 
 1. Clone the repository.
